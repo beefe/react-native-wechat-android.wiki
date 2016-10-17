@@ -1,79 +1,20 @@
-因为与[iOS端](https://github.com/beefe/react-native-wechat-ios)提供的API有点区别，在此提供一套封装方案，作为参考：
-
-> events.js
-
-```javascript
-'use strict';
-
-import {NativeAppEventEmitter} from 'react-native';
-
-
-function once(type, listener, context) {
-    return NativeAppEventEmitter.once(type, listener, context);
-}
-
-function addListener(type, listener, context) {
-    return NativeAppEventEmitter.addListener(type, listener, context);
-}
-
-function emit() {
-    let args = [].slice.call(arguments, 0);
-    NativeAppEventEmitter.emit.apply(NativeAppEventEmitter, args);
-}
-
-function listeners(type) {
-    NativeAppEventEmitter.listeners(type);
-}
-
-function removeAllListeners(type) {
-    NativeAppEventEmitter.removeAllListeners(type);
-}
-
-
-class Events {
-
-    constructor() {
-        this.listeners = [];
-    }
-
-    addListener(type, handler, context) {
-        let listener = addListener(type, handler, context);
-        this.listeners.push(listener);
-        return listener;
-    }
-
-    removeAll() {
-        this.listeners.forEach((listener) => {
-            listener.remove();
-        });
-    }
-}
-
-Events.emit                 = emit;
-Events.once                 = once;
-Events.listeners            = listeners;
-Events.addListener          = addListener;
-Events.removeAllListeners   = removeAllListeners;
-
-module.exports = Events;
-```
+因为与[iOS端](https://github.com/beefe/react-native-wechat-ios)提供的API不太一致，在此提供一套解决方案，作为参考：
 
 > wechat.js
 
 ```javascript
-import React, { Platform } from 'react-native';
-import wechatIOS from 'react-native-wechat-ios';
-import wechatAndroid from 'react-native-wechat-android';
-import Events from './events';
+import { Platform,NativeAppEventEmitter } from 'react-native';
+import WeChatIOS from 'react-native-wechat-ios';
+import WeChatAndroid from 'react-native-wechat-android';
 
 let shareOptions;
 
 let android = {
     registerApp(appId,callback){
-        wechatAndroid.registerApp(appId,callback);
+        WeChatAndroid.registerApp(appId,callback);
     },
     openWXApp(callback){
-        wechatAndroid.openWXApp(callback);
+        WeChatAndroid.openWXApp(callback);
     },
     share(options,callback){
         shareOptions = {
@@ -85,38 +26,62 @@ let android = {
             webpageUrl: options.link,
             thumbImage: options.thumbImage,
         };
-        wechatAndroid.sendReq(shareOptions,callback);
+        WeChatAndroid.sendReq(shareOptions,callback);
     },
-    addListener(callback) {
-        Events.addListener('finishedShare', callback);
+    addAuthListener(callback) {
+        NativeAppEventEmitter.addListener('finishedAuth', callback);
     },
-    removeAllListeners(){
-        Events.removeAllListeners('finishedShare');
+    removeAuthListeners(){
+        NativeAppEventEmitter.removeAllListeners('finishedAuth');
+    },
+    addShareListener(callback) {
+        NativeAppEventEmitter.addListener('finishedShare', callback);
+    },
+    removeShareListeners(){
+        NativeAppEventEmitter.removeAllListeners('finishedShare');
+    },
+    addPayListener(callback) {
+        NativeAppEventEmitter.addListener('finishedPay', callback);
+    },
+    removePayListeners(){
+        NativeAppEventEmitter.removeAllListeners('finishedPay');
     }
 }
 
-let ios = {
+let iOS = {
     registerApp(appId,callback){
-        wechatIOS.registerApp(appId,callback);
+        WeChatIOS.registerApp(appId,callback);
     },
     openWXApp(callback){
-        wechatIOS.openWXApp(callback);
+        WeChatIOS.openWXApp(callback);
     },
     share(options,callback){
-        wechatIOS.sendLinkURL(options,callback);
+        WeChatIOS.sendLinkURL(options,callback);
     },
-    addListener(callback) {
-        Events.addListener('didRecvMessageResponse', callback);
+    addAuthListener(callback) {
+        NativeAppEventEmitter.addListener('didRecvAuthResponse', callback);
     },
-    removeAllListeners(){
-        Events.removeAllListeners('didRecvMessageResponse');
+    removeAuthListeners(){
+        NativeAppEventEmitter.removeAllListeners('didRecvAuthResponse');
+    },
+    addShareListener(callback) {
+        NativeAppEventEmitter.addListener('didRecvMessageResponse', callback);
+    },
+    removeShareListeners(){
+        NativeAppEventEmitter.removeAllListeners('didRecvMessageResponse');
+    },
+    addPayListener(callback) {
+        NativeAppEventEmitter.addListener('finishedPay', callback);
+    },
+    removePayListeners(){
+        NativeAppEventEmitter.removeAllListeners('finishedPay');
     }
 }
 
 let wechat;
 
 if (Platform.OS === 'ios') { 
-    wechat = ios;
+    wechat = iOS;
 } else {
     wechat = android;
 }

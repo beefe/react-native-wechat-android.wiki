@@ -184,13 +184,16 @@ public class WXPayEntryActivity extends Activity implements IWXAPIEventHandler {
 ```javascript
 // 比如在index.android.js中使用
 'use strict';
-import React, {
-	AppRegistry, 
-	StyleSheet, 
-	View,
-	Text,
-	DeviceEventEmitter,
-	ToastAndroid,
+
+import React, {Component} from 'react';
+
+import {
+    AppRegistry,
+    StyleSheet,
+    View,
+    Text,
+    DeviceEventEmitter,
+    ToastAndroid
 } from 'react-native';
 
 import WeChat from 'react-native-wechat-android';

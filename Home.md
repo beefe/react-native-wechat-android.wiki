@@ -1,1 +1,1 @@
-Welcome to the react-native-wechat-android wiki!
+Deprecated
